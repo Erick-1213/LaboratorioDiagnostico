@@ -1,14 +1,13 @@
-"""Diagnóstico y grafo en una sola pantalla; herramientas bajo Más opciones."""
+"""Ventana única para diagnóstico y herramientas académicas."""
 
 import customtkinter as ctk
 
 from src.modelo import ModeloBayesiano
 from src.sensibilidad import ExperimentoSensibilidad
 from interfaz.analisis_sensibilidad import PantallaSensibilidad
-from interfaz.comparacion import PantallaCasos, PantallaComparacion
+from interfaz.comparacion import PantallaCasos
 from interfaz.componentes import AZUL, FONDO, GRIS, OSCURO
 from interfaz.diagnostico import PantallaDiagnostico
-from interfaz.tablas_probabilidad import PantallaTablas
 
 
 class Aplicacion(ctk.CTk):
@@ -19,13 +18,12 @@ class Aplicacion(ctk.CTk):
         self.modelo = modelo or ModeloBayesiano.cargar()
         self.experimento = ExperimentoSensibilidad(self.modelo)
         self.consulta, self.evidencias = "A", {}
-        self.ventanas = {}
         self.herramientas = {
             "Ejemplos de consulta": PantallaCasos,
-            "Tablas de probabilidad": PantallaTablas,
             "Cambiar probabilidades": PantallaSensibilidad,
-            "Comparar métodos": PantallaComparacion,
         }
+        self.vistas = {}
+        self.vista_actual = None
         self.title("LabDiagnóstico IA · LaboratorioDiagnostico")
         self.geometry("1260x850")
         self.minsize(1060, 720)
@@ -78,35 +76,51 @@ class Aplicacion(ctk.CTk):
         self.cuerpo = ctk.CTkScrollableFrame(self, fg_color=FONDO, corner_radius=0)
         self.cuerpo.grid(row=1, column=0, sticky="nsew", padx=20, pady=(16, 8))
         self.pagina = PantallaDiagnostico(self.cuerpo, self)
+        self.panel_herramienta = ctk.CTkFrame(self.cuerpo, fg_color="transparent")
+        barra = ctk.CTkFrame(self.panel_herramienta, fg_color="transparent")
+        barra.pack(fill="x", padx=20, pady=(0, 12))
+        ctk.CTkButton(
+            barra,
+            text="← Volver al diagnóstico",
+            width=185,
+            fg_color="transparent",
+            text_color=AZUL,
+            hover_color="#EAF0FA",
+            command=self.volver_diagnostico,
+        ).pack(side="left")
+        self.contenido_herramienta = ctk.CTkFrame(
+            self.panel_herramienta, fg_color="transparent"
+        )
+        self.contenido_herramienta.pack(fill="both", expand=True)
+
+    def volver_diagnostico(self):
+        self.menu_herramientas.set("Más opciones")
+        self.panel_herramienta.pack_forget()
+        if self.pagina.editor.obtener() != (self.consulta, self.evidencias):
+            self.pagina.editor.establecer(self.consulta, self.evidencias)
+        self.pagina.pack(fill="both", expand=True)
+        return self.pagina
 
     def navegar(self, nombre):
-        """Los ejemplos vuelven a la consulta sin destruir el grafo."""
         if nombre == "Diagnosticar":
-            self.pagina.editor.establecer(self.consulta, self.evidencias)
-            self.deiconify()
-            self.lift()
-            return self.pagina
+            return self.volver_diagnostico()
         return self.abrir_herramienta(nombre)
 
     def abrir_herramienta(self, nombre):
-        self.menu_herramientas.set("Más opciones")
         if nombre not in self.herramientas:
             raise ValueError(f"Herramienta desconocida: {nombre}")
-        existente = self.ventanas.get(nombre)
-        if existente and existente.winfo_exists():
-            existente.lift()
-            existente.focus_set()
-            return existente.vista
-        ventana = ctk.CTkToplevel(self)
-        ventana.title(nombre + " · LaboratorioDiagnostico")
-        ventana.geometry("960x750")
-        ventana.minsize(800, 620)
-        ventana.configure(fg_color=FONDO)
-        contenido = ctk.CTkScrollableFrame(ventana, fg_color=FONDO, corner_radius=0)
-        contenido.pack(fill="both", expand=True, padx=20, pady=20)
-        ventana.vista = self.herramientas[nombre](contenido, self)
-        self.ventanas[nombre] = ventana
-        return ventana.vista
+        self.menu_herramientas.set("Más opciones")
+        self.pagina.pack_forget()
+        if self.vista_actual is not None:
+            self.vista_actual.pack_forget()
+        self.panel_herramienta.pack(fill="both", expand=True)
+        if nombre not in self.vistas:
+            self.vistas[nombre] = self.herramientas[nombre](
+                self.contenido_herramienta, self
+            )
+        self.vista_actual = self.vistas[nombre]
+        self.vista_actual.pack(fill="both", expand=True)
+        return self.vista_actual
 
 
 def ejecutar():

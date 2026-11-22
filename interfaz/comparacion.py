@@ -3,7 +3,6 @@ import customtkinter as ctk
 from src.comparacion import comparar
 from src.modelo import cargar_casos
 from interfaz.componentes import (
-    EditorConsulta,
     GRIS,
     ROJO,
     boton,
@@ -14,46 +13,6 @@ from interfaz.componentes import (
     texto,
     titulo,
 )
-
-
-class PantallaComparacion(ctk.CTkFrame):
-    def __init__(self, parent, app):
-        super().__init__(parent, fg_color="transparent")
-        self.pack(fill="both", expand=True)
-        self.app = app
-        titulo(
-            self,
-            "¿Obtienen lo mismo los dos métodos?",
-            "La enumeración recorre posibilidades. La eliminación combina factores. Ambos deben calcular la misma distribución.",
-        )
-        self.editor = EditorConsulta(
-            self, app.modelo, app.consulta, app.evidencias, self.actualizar
-        )
-        boton(fila_botones(self), "Ejecutar comparación", self.calcular)
-        self.salida = tarjeta(self)
-        texto(
-            self.salida,
-            "Selecciona una consulta y ejecuta ambos métodos para comprobar sus resultados.",
-            color=GRIS,
-        )
-
-    def actualizar(self, consulta, evidencias):
-        self.app.consulta, self.app.evidencias = consulta, evidencias
-        if hasattr(self, "salida"):
-            for w in self.salida.winfo_children():
-                w.destroy()
-            texto(
-                self.salida, "Consulta modificada. Ejecuta la comparación.", color=GRIS
-            )
-
-    def calcular(self):
-        for widget in self.salida.winfo_children():
-            widget.destroy()
-        try:
-            q, e = self.editor.obtener()
-            mostrar_comparacion(self.salida, comparar(self.app.modelo, q, e))
-        except Exception as error:
-            texto(self.salida, str(error), color=ROJO)
 
 
 class PantallaCasos(ctk.CTkFrame):
@@ -123,6 +82,3 @@ class PantallaCasos(ctk.CTkFrame):
         self.app.consulta, self.app.evidencias = consulta, dict(evidencias)
         self.app.navegar("Diagnosticar")
         self.app.pagina.calcular()
-        ventana = self.winfo_toplevel()
-        if ventana is not self.app:
-            ventana.destroy()

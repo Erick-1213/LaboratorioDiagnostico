@@ -5,7 +5,6 @@ import customtkinter as ctk
 from src.comparacion import comparar
 from interfaz.componentes import (
     AZUL,
-    FONDO,
     GRIS,
     ROJO,
     VERDE,
@@ -16,7 +15,6 @@ from interfaz.componentes import (
     mostrar_comparacion,
     texto,
 )
-from interfaz.tablas_probabilidad import mostrar_tabla_nodo
 from interfaz.visualizacion_red import GrafoDiagnostico
 
 
@@ -27,7 +25,7 @@ class PantallaDiagnostico(ctk.CTkFrame):
         self.app = app
         self.resultado = None
         self.detalles_visibles = False
-        self.ventana_nodo = None
+        self.grafo_ampliado = False
         texto(self, "¿Qué señales presenta el motor?", 28, bold=True)
         texto(
             self,
@@ -59,7 +57,11 @@ class PantallaDiagnostico(ctk.CTkFrame):
         self.panel_red = ctk.CTkFrame(columnas, fg_color="transparent")
         self.panel_red.grid(row=0, column=1, sticky="new")
         self.grafo = GrafoDiagnostico(
-            self.panel_red, app.modelo, app.consulta, app.evidencias, self.mostrar_nodo
+            self.panel_red,
+            app.modelo,
+            app.consulta,
+            app.evidencias,
+            self.alternar_grafo,
         )
         self.grafo.pack(fill="x")
         nota = ctk.CTkFrame(self.panel_red, fg_color="#EDF2FA", corner_radius=14)
@@ -235,16 +237,12 @@ class PantallaDiagnostico(ctk.CTkFrame):
             )
         )
 
-    def mostrar_nodo(self, variable):
-        if self.ventana_nodo and self.ventana_nodo.winfo_exists():
-            self.ventana_nodo.destroy()
-        ventana = ctk.CTkToplevel(self.app)
-        self.ventana_nodo = ventana
-        ventana.title(self.app.modelo.nodo(variable)["nombre"] + " · Probabilidades")
-        ventana.geometry("660x460")
-        ventana.minsize(580, 420)
-        ventana.configure(fg_color=FONDO)
-        contenido = ctk.CTkScrollableFrame(ventana, fg_color="white", corner_radius=14)
-        contenido.pack(fill="both", expand=True, padx=16, pady=16)
-        mostrar_tabla_nodo(contenido, self.app.modelo, variable)
-        return ventana
+    def alternar_grafo(self):
+        self.grafo_ampliado = not self.grafo_ampliado
+        if self.grafo_ampliado:
+            self.panel_consulta.grid_remove()
+            self.panel_red.grid_configure(column=0, columnspan=2)
+        else:
+            self.panel_red.grid_configure(column=1, columnspan=1)
+            self.panel_consulta.grid()
+        self.grafo.mostrar_ampliado(self.grafo_ampliado)

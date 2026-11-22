@@ -45,20 +45,21 @@ python3 -m venv .venv
 
 La interfaz necesita un escritorio gráfico. Las consultas de consola no requieren pantalla. Si Tk no abre, comprobar la instalación mediante `python -m tkinter`.
 
-## Diagnóstico en una sola pantalla
+## Interfaz simplificada
 
-La aplicación abre directamente con las observaciones y el resultado a la izquierda, y el grafo a la derecha. No hay barra lateral ni secciones separadas de «Entender el modelo» o «Comprobar resultados».
+El diagnóstico y el grafo permanecen en una sola ventana.
 
-- **Quiero consultar:** selecciona la falla o el síntoma que deseas estimar.
-- **Lo que observo:** marca Sí, No o No sé para las otras variables.
-- **Calcular probabilidad:** muestra las probabilidades de presente y ausente debajo de las observaciones.
-- **Grafo:** muestra los nodos padres A y B arriba, y los síntomas V, R y T debajo. Refleja inmediatamente los cambios de la consulta y las observaciones.
-- **Seleccionar un nodo:** abre su significado y tabla de probabilidades.
-- **Ver cálculo y comparación:** despliega ambos métodos, diferencias, barras y variables no observadas.
+- Elige la variable que quieres consultar y marca las demás como Sí, No o No sé.
+- Pulsa **Calcular probabilidad** para obtener los estados presente y ausente.
+- Las tablas de probabilidad se ven junto a los óvalos del grafo. Muestran P(1); el complemento es P(0) = 1 − P(1).
+- Los nodos no abren ventanas ni tablas duplicadas.
+- **Ampliar** ocupa la misma pantalla con el grafo. **Reducir** vuelve a mostrar las observaciones a su lado, conservando la consulta.
+- **Ver cálculo y comparación** despliega ambos algoritmos, diferencias y barras debajo del resultado.
+- **Más opciones** permite acceder a los cuatro ejemplos y al cambio de parámetros dentro de la misma ventana. **Volver al diagnóstico** regresa a la consulta.
 
-El menú discreto **Más opciones** conserva los ejemplos de consulta, las tablas, el cambio de probabilidades y la comparación independiente de métodos. Son herramientas secundarias; no hace falta abrirlas para diagnosticar.
+Los experimentos actualizan el complemento automáticamente, persisten durante la sesión y pueden restaurarse sin escribir el JSON base.
 
-Los ejemplos pueden enviarse a la consulta principal. Las modificaciones experimentales conservan su complemento, persisten durante la sesión y se pueden restaurar; no sobrescriben el JSON original.
+Las carpetas src e interfaz utilizan paquetes de espacio de nombres de Python 3; no necesitan archivos __init__.py vacíos. Las funciones __init__ de las clases sí inicializan los objetos y se conservan. Los archivos .pyc son cachés generados por Python y no forman parte del código fuente.
 
 ## Consultas desde consola
 
