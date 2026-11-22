@@ -1,0 +1,6 @@
+[
+  {"id": 1, "descripcion": "Motor con ruido anormal; demás estados desconocidos.", "consulta": "A", "evidencias": {"R": 1}, "esperado": {"0": 0.6176470588235294, "1": 0.3823529411764706}, "interpretacion": "El ruido eleva la sospecha de falla de rodamiento respecto de su previa del 10 %."},
+  {"id": 2, "descripcion": "Motor con ruido anormal y sobrecalentamiento.", "consulta": "B", "evidencias": {"R": 1, "T": 1}, "esperado": {"0": 0.08602150537634409, "1": 0.9139784946236559}, "interpretacion": "La evidencia conjunta favorece la falla de ventilación dentro del modelo."},
+  {"id": 3, "descripcion": "Motor con ruido, sin vibración excesiva.", "consulta": "A", "evidencias": {"R": 1, "V": 0}, "esperado": {"0": 0.8790697674418605, "1": 0.12093023255813953}, "interpretacion": "V=0 es evidencia negativa: reduce la sospecha respecto de observar solo ruido. V desconocida no aporta esta información."},
+  {"id": 4, "descripcion": "Ventilación averiada; predecir sobrecalentamiento.", "consulta": "T", "evidencias": {"B": 1}, "esperado": {"0": 0.15, "1": 0.85}, "interpretacion": "La predicción coincide con la fila B=1 de la tabla de T."}
+]

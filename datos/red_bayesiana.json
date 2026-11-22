@@ -1,0 +1,42 @@
+{
+  "nombre": "LabDiagnóstico IA",
+  "procedencia": "Probabilidades simuladas con fines académicos; sin validación experimental.",
+  "variables": {
+    "A": {
+      "nombre": "Falla de rodamiento", "tipo": "causa", "estados": [0, 1], "padres": [],
+      "justificacion": "Probabilidad previa simulada de falla. Independiente de B a priori.",
+      "tabla": [{"padres": [], "probabilidades": [0.90, 0.10]}]
+    },
+    "B": {
+      "nombre": "Falla de ventilación", "tipo": "causa", "estados": [0, 1], "padres": [],
+      "justificacion": "Probabilidad previa simulada de falla. Ambas averías pueden coexistir.",
+      "tabla": [{"padres": [], "probabilidades": [0.85, 0.15]}]
+    },
+    "V": {
+      "nombre": "Vibración excesiva", "tipo": "sintoma", "estados": [0, 1], "padres": ["A"],
+      "justificacion": "El rodamiento dañado incrementa la vibración; puede existir vibración sin esa falla y la falla puede no producirla.",
+      "tabla": [
+        {"padres": [0], "probabilidades": [0.90, 0.10]},
+        {"padres": [1], "probabilidades": [0.20, 0.80]}
+      ]
+    },
+    "R": {
+      "nombre": "Ruido anormal", "tipo": "sintoma", "estados": [0, 1], "padres": ["A", "B"],
+      "justificacion": "Síntoma compartido: cualquiera de las fallas aumenta el ruido y ambas lo incrementan más. El ruido también puede tener causas no modeladas.",
+      "tabla": [
+        {"padres": [0, 0], "probabilidades": [0.95, 0.05]},
+        {"padres": [0, 1], "probabilidades": [0.35, 0.65]},
+        {"padres": [1, 0], "probabilidades": [0.25, 0.75]},
+        {"padres": [1, 1], "probabilidades": [0.05, 0.95]}
+      ]
+    },
+    "T": {
+      "nombre": "Sobrecalentamiento", "tipo": "sintoma", "estados": [0, 1], "padres": ["B"],
+      "justificacion": "La falla de ventilación aumenta el calentamiento. No es una relación determinista y existen causas externas omitidas.",
+      "tabla": [
+        {"padres": [0], "probabilidades": [0.92, 0.08]},
+        {"padres": [1], "probabilidades": [0.15, 0.85]}
+      ]
+    }
+  }
+}
