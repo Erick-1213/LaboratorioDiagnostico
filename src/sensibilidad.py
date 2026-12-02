@@ -1,5 +1,3 @@
-"""Experimentos sobre copias: nunca se escribe el JSON original."""
-
 from src.comparacion import comparar
 from src.modelo import ModeloBayesiano
 from src.validaciones import ErrorModelo
