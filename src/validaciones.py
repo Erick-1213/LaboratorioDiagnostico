@@ -1,51 +1,37 @@
-"""Validación compartida de entradas y distribuciones, sin inferencia."""
-
-import math
-from collections.abc import Mapping
-
-
 class ErrorModelo(ValueError):
-    """La estructura o las probabilidades de la red son inválidas."""
+    """Datos incorrectos de la red."""
 
 
 class ErrorConsulta(ValueError):
-    """La consulta contiene variables o estados inválidos."""
+    """Consulta o evidencia incorrecta."""
 
 
 class EvidenciaImposible(ErrorConsulta):
-    """P(e)=0: la probabilidad condicional no está definida."""
+    """La probabilidad de la evidencia es cero."""
 
 
-def validar_distribucion(valores):
-    if not isinstance(valores, (list, tuple)) or len(valores) != 2:
-        raise ErrorModelo(
-            "Cada distribución debe tener dos probabilidades: [P(0), P(1)]."
-        )
-    if any(
-        type(p) not in (int, float) or not math.isfinite(p) or not 0 <= p <= 1
-        for p in valores
-    ):
-        raise ErrorModelo("Las probabilidades deben ser números finitos entre 0 y 1.")
-    if not math.isclose(sum(valores), 1.0, rel_tol=0, abs_tol=1e-12):
-        raise ErrorModelo("Cada distribución debe sumar 1.")
+def validar_distribucion(probabilidades):
+    if len(probabilidades) != 2:
+        raise ErrorModelo("Se necesitan P(0) y P(1).")
+    for p in probabilidades:
+        if type(p) not in (int, float) or not 0 <= p <= 1:
+            raise ErrorModelo("Cada probabilidad debe estar entre 0 y 1.")
+    if abs(sum(probabilidades) - 1) > 1e-12:
+        raise ErrorModelo("P(0) y P(1) deben sumar 1.")
 
 
 def validar_consulta(modelo, consulta, evidencias=None):
-    if not isinstance(consulta, str) or consulta not in modelo.variables:
-        raise ErrorConsulta(f"Variable de consulta desconocida: {consulta!r}.")
     if evidencias is None:
         evidencias = {}
-    if not isinstance(evidencias, Mapping):
-        raise ErrorConsulta(
-            "Las evidencias deben ser un diccionario de estados binarios."
-        )
+    if consulta not in modelo.variables:
+        raise ErrorConsulta("La variable consultada no existe.")
+    if not isinstance(evidencias, dict):
+        raise ErrorConsulta("Las evidencias deben ser un diccionario.")
+    if consulta in evidencias:
+        raise ErrorConsulta("La consulta no puede ser también una evidencia.")
     for variable, estado in evidencias.items():
         if variable not in modelo.variables:
-            raise ErrorConsulta(f"Evidencia desconocida: {variable!r}.")
+            raise ErrorConsulta("Una variable de evidencia no existe.")
         if type(estado) is not int or estado not in (0, 1):
-            raise ErrorConsulta(
-                "Use 0 o 1; una variable desconocida debe omitirse de la evidencia."
-            )
-    if consulta in evidencias:
-        raise ErrorConsulta("La variable consultada no puede ser también evidencia.")
-    return dict(evidencias)
+            raise ErrorConsulta("Las evidencias deben tener estado 0 o 1.")
+    return evidencias.copy()

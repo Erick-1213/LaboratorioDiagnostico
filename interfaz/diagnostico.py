@@ -1,19 +1,12 @@
-"""Consulta principal y grafo sincronizado, sin navegación por secciones."""
+"""Consulta, red protegida y resultados en una sola vista."""
 
 import customtkinter as ctk
 
 from src.comparacion import comparar
 from interfaz.componentes import (
-    AZUL,
-    GRIS,
-    ROJO,
-    VERDE,
-    EditorConsulta,
-    boton,
-    fila_botones,
-    grafico_barras,
-    mostrar_comparacion,
-    texto,
+    PRIMARIO, SECUNDARIO, TINTA, SUAVE, EXITO, ERROR, EditorConsulta,
+    boton, fila_botones, fuente, grafico_barras, mostrar_comparacion,
+    notacion, texto_ui as texto,
 )
 from interfaz.visualizacion_red import GrafoDiagnostico
 
@@ -26,81 +19,69 @@ class PantallaDiagnostico(ctk.CTkFrame):
         self.resultado = None
         self.detalles_visibles = False
         self.grafo_ampliado = False
-        texto(self, "¿Qué señales presenta el motor?", 28, bold=True)
-        texto(
-            self,
-            "Marca lo que observas y consulta una posible falla. A su lado puedes ver cómo se conectan las variables.",
-            13,
-            color=GRIS,
-        )
+        texto(self, "Diagnóstico del motor", 28, bold=True)
 
-        columnas = ctk.CTkFrame(self, fg_color="transparent")
-        columnas.pack(fill="both", expand=True, pady=(14, 4))
-        columnas.columnconfigure(0, weight=1, minsize=480, uniform="panel")
-        columnas.columnconfigure(1, weight=1, minsize=420, uniform="panel")
-        self.panel_consulta = ctk.CTkFrame(columnas, fg_color="white", corner_radius=18)
-        self.panel_consulta.grid(row=0, column=0, sticky="new", padx=(0, 18))
+        self.columnas = ctk.CTkFrame(self, fg_color="transparent")
+        self.columnas.pack(fill="x", pady=(8, 12))
+        self.columnas.columnconfigure(0, weight=55, minsize=510)
+        self.columnas.columnconfigure(1, weight=45, minsize=440)
+        self.panel_consulta = ctk.CTkFrame(self.columnas, fg_color="white", corner_radius=14)
+        self.panel_consulta.grid(row=0, column=0, sticky="new", padx=(0, 16))
         self.editor = EditorConsulta(
-            self.panel_consulta,
-            app.modelo,
-            app.consulta,
-            app.evidencias,
-            self.actualizar,
-            integrado=True,
+            self.panel_consulta, app.modelo, app.consulta, app.evidencias,
+            self.actualizar, integrado=True,
         )
         acciones = fila_botones(self.panel_consulta)
-        self.boton_calcular = boton(acciones, "Calcular probabilidad", self.calcular)
+        self.boton_calcular = boton(acciones, "Calcular diagnóstico", self.calcular)
         self.boton_limpiar = boton(acciones, "Limpiar", self.limpiar, True)
-        self.salida = ctk.CTkFrame(self.panel_consulta, fg_color="transparent")
-        self.salida.pack(fill="x", pady=(2, 12))
 
-        self.panel_red = ctk.CTkFrame(columnas, fg_color="transparent")
+        self.panel_red = ctk.CTkFrame(self.columnas, fg_color="transparent")
         self.panel_red.grid(row=0, column=1, sticky="new")
+        # El escalado y la representación pertenecen al módulo protegido.
         self.grafo = GrafoDiagnostico(
-            self.panel_red,
-            app.modelo,
-            app.consulta,
-            app.evidencias,
-            self.alternar_grafo,
+            self.panel_red, app.modelo, app.consulta, app.evidencias, self.alternar_grafo,
         )
         self.grafo.pack(fill="x")
-        nota = ctk.CTkFrame(self.panel_red, fg_color="#EDF2FA", corner_radius=14)
-        nota.pack(fill="x", pady=(16, 0))
-        texto(nota, "Un síntoma puede tener varias causas", 14, bold=True)
-        texto(
-            nota,
-            "El ruido puede deberse al rodamiento, a la ventilación o a ambos. Por eso el resultado es una probabilidad.",
-            12,
-            color=GRIS,
-        )
+
+        self.salida = ctk.CTkFrame(self, fg_color="white", corner_radius=14)
+        self.salida.pack(fill="x", pady=(0, 8))
         self.mostrar_espera()
-        texto(
-            self,
-            "EPN · Modelo académico con probabilidades simuladas. No representa un diagnóstico definitivo.",
-            11,
-            color=GRIS,
-        )
 
     def mostrar_espera(self):
         for widget in self.salida.winfo_children():
             widget.destroy()
         self.detalles_visibles = False
-        texto(self.salida, "El resultado aparecerá aquí.", 13, color=GRIS)
-        self.boton_ejemplo = ctk.CTkButton(
-            self.salida,
-            text="Probar un ejemplo: el motor hace ruido →",
-            command=self.ejemplo,
-            fg_color="transparent",
-            hover_color="#F2F5FA",
-            text_color=AZUL,
-            anchor="w",
-            height=30,
-        )
-        self.boton_ejemplo.pack(anchor="w", padx=14, pady=(0, 4))
+        self.resultado = None
+        encabezado = ctk.CTkFrame(self.salida, fg_color="transparent")
+        encabezado.pack(fill="x", padx=20, pady=(10, 4))
+        ctk.CTkLabel(encabezado, text="Resultados", font=fuente(21, True),
+                     text_color=TINTA).pack(side="left")
+        ctk.CTkLabel(encabezado, text="Sin calcular", font=fuente(14),
+                     text_color=SECUNDARIO).pack(side="right")
+        self._probabilidades({0: None, 1: None})
+
+    def _probabilidades(self, probabilidades):
+        resumen = ctk.CTkFrame(self.salida, fg_color="transparent")
+        resumen.pack(fill="x", padx=20, pady=(0, 12))
+        resumen.columnconfigure((0, 1), weight=1, uniform="probabilidad")
+        for columna, estado, nombre, color in (
+            (0, 1, "Presente · estado verdadero (1)", PRIMARIO),
+            (1, 0, "Ausente · estado falso (0)", "#657C91"),
+        ):
+            p = probabilidades[estado]
+            ctk.CTkLabel(resumen, text=nombre, text_color=SECUNDARIO,
+                         font=fuente(14), anchor="w").grid(
+                row=0, column=columna, sticky="ew", padx=(0, 24))
+            ctk.CTkLabel(resumen, text="—" if p is None else f"{p * 100:.2f} %",
+                         text_color=color, font=fuente(36, True), anchor="w").grid(
+                row=1, column=columna, sticky="ew", padx=(0, 24))
+            barra = ctk.CTkProgressBar(resumen, height=9, corner_radius=4,
+                                       fg_color=SUAVE, progress_color=color)
+            barra.grid(row=2, column=columna, sticky="ew", padx=(0, 24), pady=(4, 0))
+            barra.set(0 if p is None else p)
 
     def actualizar(self, consulta, evidencias):
         self.app.consulta, self.app.evidencias = consulta, dict(evidencias)
-        self.resultado = None
         if hasattr(self, "grafo"):
             self.grafo.actualizar(consulta, evidencias)
         if hasattr(self, "salida"):
@@ -114,128 +95,65 @@ class PantallaDiagnostico(ctk.CTkFrame):
         self.editor.limpiar()
 
     def calcular(self):
-        for widget in self.salida.winfo_children():
-            widget.destroy()
-        self.resultado = None
-        self.detalles_visibles = False
+        self.mostrar_espera()
         q, e = self.editor.obtener()
         self.app.consulta, self.app.evidencias = q, dict(e)
         self.grafo.actualizar(q, e)
         try:
             resultado = comparar(self.app.modelo, q, e)
             self.resultado = resultado
-            p = resultado["eliminacion"]
-            separador = ctk.CTkFrame(self.salida, fg_color="#EDF0F5", height=1)
-            separador.pack(fill="x", padx=20, pady=(2, 14))
-            texto(self.salida, self.app.modelo.nodo(q)["nombre"], 16, bold=True)
-            resumen = ctk.CTkFrame(self.salida, fg_color="transparent")
-            resumen.pack(fill="x", padx=20, pady=(0, 8))
-            resumen.columnconfigure((0, 1), weight=1)
-            for estado, etiqueta, color in (
-                (1, "Presente", AZUL),
-                (0, "Ausente", GRIS),
-            ):
-                columna = 0 if estado else 1
-                ctk.CTkLabel(
-                    resumen,
-                    text=f"{p[estado]:.2%}",
-                    text_color=color,
-                    anchor="w",
-                    font=ctk.CTkFont(size=31, weight="bold"),
-                ).grid(row=0, column=columna, sticky="w")
-                ctk.CTkLabel(
-                    resumen,
-                    text=etiqueta,
-                    text_color=GRIS,
-                    anchor="w",
-                    font=ctk.CTkFont(size=12),
-                ).grid(row=1, column=columna, sticky="w")
-                barra = ctk.CTkProgressBar(
-                    resumen,
-                    height=7,
-                    progress_color=color,
-                    fg_color="#EDF1F6",
-                    corner_radius=4,
-                )
-                barra.grid(
-                    row=2, column=columna, sticky="ew", padx=(0, 18), pady=(8, 4)
-                )
-                barra.set(p[estado])
-            if resultado["estado"] == "Coinciden":
-                texto(self.salida, "✓ Los dos métodos coinciden", 11, color=VERDE)
-            else:
-                texto(
-                    self.salida,
-                    f"Comparación: {resultado['estado']}. {resultado['detalle']}",
-                    12,
-                    color=ROJO,
-                )
-            if not e:
-                texto(
-                    self.salida,
-                    "Sin observaciones: se muestra la probabilidad previa.",
-                    11,
-                    color=GRIS,
-                )
-            self.boton_detalle = ctk.CTkButton(
-                self.salida,
-                text="Ver cálculo y comparación ↓",
-                command=self.alternar_detalle,
-                fg_color="transparent",
-                hover_color="#F2F5FA",
-                text_color=AZUL,
-                anchor="w",
-                height=30,
-            )
-            self.boton_detalle.pack(anchor="w", padx=14, pady=(2, 4))
+            for widget in self.salida.winfo_children():
+                widget.destroy()
+            encabezado = ctk.CTkFrame(self.salida, fg_color="transparent")
+            encabezado.pack(fill="x", padx=20, pady=(10, 2))
+            ctk.CTkLabel(encabezado, text=self.app.modelo.nodo(q)["nombre"],
+                         text_color=TINTA, font=fuente(21, True)).pack(side="left")
+            ctk.CTkLabel(encabezado, text=notacion(q, e), text_color=SECUNDARIO,
+                         font=fuente(14)).pack(side="right")
+            self._probabilidades(resultado["eliminacion"])
+            pie = ctk.CTkFrame(self.salida, fg_color="transparent")
+            pie.pack(fill="x", padx=20, pady=(0, 10))
+            coincide = resultado["estado"] == "Coinciden"
+            ctk.CTkLabel(pie, text="✓ Ambos algoritmos coinciden" if coincide
+                         else "Comparación: " + resultado["estado"],
+                         text_color=EXITO if coincide else ERROR,
+                         font=fuente(15, True)).pack(side="left")
+            self.boton_detalle = boton(pie, "Ver inferencia y comparación", self.alternar_detalle, True)
+            self.boton_detalle.pack_configure(side="right", pady=0, padx=0)
             self.detalle = ctk.CTkFrame(self.salida, fg_color="transparent")
+            if not e:
+                texto(self.salida, "Sin evidencias: distribución previa.", 14, color=SECUNDARIO)
         except Exception as error:
-            texto(self.salida, "No se pudo calcular", 17, color=ROJO, bold=True)
-            texto(self.salida, str(error), color=ROJO)
+            self.resultado = None
+            for widget in self.salida.winfo_children():
+                widget.destroy()
+            texto(self.salida, "No se pudo calcular el diagnóstico", 20, color=ERROR, bold=True)
+            texto(self.salida, f"Revisa la consulta y las evidencias. {error}", color=ERROR)
+        self.app.ver_resultado(self.salida)
 
     def alternar_detalle(self):
+        if self.resultado is None:
+            return
         self.detalles_visibles = not self.detalles_visibles
         if self.detalles_visibles:
             if not self.detalle.winfo_children():
                 mostrar_comparacion(self.detalle, self.resultado)
-                grafico_barras(
-                    self.detalle,
-                    (
-                        {
-                            "Enumeración": self.resultado["enumeracion"],
-                            "Eliminación": self.resultado["eliminacion"],
-                        }
-                        if self.resultado["enumeracion"] is not None
-                        else {"Eliminación": self.resultado["eliminacion"]}
-                    ),
-                )
-                ocultas = [
-                    self.app.modelo.nodo(v)["nombre"] for v in self.resultado["ocultas"]
-                ]
-                texto(
-                    self.detalle,
-                    "Variables no observadas: "
-                    + (", ".join(ocultas) or "ninguna")
-                    + ".",
-                    12,
-                    color=GRIS,
-                )
-                texto(
-                    self.detalle,
-                    "Se suman sus posibilidades y se normaliza el resultado para que ambos estados sumen uno.",
-                    12,
-                    color=GRIS,
-                )
-            self.detalle.pack(fill="x", pady=4)
+                grafico_barras(self.detalle, {
+                    "Enumeración": self.resultado["enumeracion"],
+                    "Eliminación": self.resultado["eliminacion"],
+                })
+                ocultas = [self.app.modelo.nodo(v)["nombre"] for v in self.resultado["ocultas"]]
+                texto(self.detalle, "Variables no observadas: " + (", ".join(ocultas) or "ninguna"),
+                      14, color=SECUNDARIO)
+                texto(self.detalle, "La enumeración suma las asignaciones no observadas y normaliza ambos estados. "
+                      "La eliminación de variables verifica la distribución de forma independiente con pgmpy.",
+                      14, color=SECUNDARIO)
+            self.detalle.pack(fill="x", pady=(0, 10))
+            self.app.ver_resultado(self.detalle)
         else:
             self.detalle.pack_forget()
-        self.boton_detalle.configure(
-            text=(
-                "Ocultar cálculo ↑"
-                if self.detalles_visibles
-                else "Ver cálculo y comparación ↓"
-            )
-        )
+        self.boton_detalle.configure(text="Ocultar detalles" if self.detalles_visibles
+                                     else "Ver inferencia y comparación")
 
     def alternar_grafo(self):
         self.grafo_ampliado = not self.grafo_ampliado

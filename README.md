@@ -19,7 +19,7 @@ LaboratorioDiagnostico/
 └── interfaz/        # Conservar completos sus archivos .py
 ```
 
-No necesitas copiar .venv, cachés, resultados, tests ni documentos para ejecutar el programa en otro equipo. Debes instalar Python y las dependencias allí. El ZIP mínimo generado en resultados/LabDiagnostico.zip contiene el programa y estas instrucciones; no contiene esas carpetas de apoyo.
+No necesitas copiar .venv, cachés, resultados, tests ni documentos para ejecutar el programa en otro equipo. Debes instalar Python y las dependencias allí.
 
 ## Instalar y abrir
 
@@ -43,35 +43,31 @@ python3 -m venv .venv
 .venv/bin/python main.py
 ```
 
-La interfaz necesita un escritorio gráfico. Las consultas de consola no requieren pantalla. Si Tk no abre, comprobar la instalación mediante `python -m tkinter`.
+La interfaz necesita un escritorio gráfico. Si Tk no abre, comprobar la instalación mediante `python -m tkinter`.
 
-## Interfaz simplificada
+## Interfaz
 
 El diagnóstico y el grafo permanecen en una sola ventana.
 
 - Elige la variable que quieres consultar y marca las demás como Sí, No o No sé.
-- Pulsa **Calcular probabilidad** para obtener los estados presente y ausente.
+- Pulsa **Calcular diagnóstico** para obtener los estados presente y ausente en la sección de resultados, debajo de la consulta y el grafo. En ventanas pequeñas se desplaza lo necesario para mostrar el resultado.
 - Las tablas de probabilidad se ven junto a los óvalos del grafo. Muestran P(1); el complemento es P(0) = 1 − P(1).
 - Los nodos no abren ventanas ni tablas duplicadas.
 - **Ampliar** ocupa la misma pantalla con el grafo. **Reducir** vuelve a mostrar las observaciones a su lado, conservando la consulta.
-- **Ver cálculo y comparación** despliega ambos algoritmos, diferencias y barras debajo del resultado.
-- **Más opciones** permite acceder a los cuatro ejemplos y al cambio de parámetros dentro de la misma ventana. **Volver al diagnóstico** regresa a la consulta.
+- **Ver inferencia y comparación** despliega ambos algoritmos, diferencias y barras debajo del resultado.
+- **Más opciones** contiene **Ejemplos de consulta** y **Cambiar probabilidades**. Las tablas se consultan en el grafo y la comparación de métodos en **Ver inferencia y comparación**, sin vistas duplicadas. **Volver al diagnóstico** o la tecla **Esc** regresa a la consulta.
 
 Los experimentos actualizan el complemento automáticamente, persisten durante la sesión y pueden restaurarse sin escribir el JSON base.
 
 Las carpetas src e interfaz utilizan paquetes de espacio de nombres de Python 3; no necesitan archivos __init__.py vacíos. Las funciones __init__ de las clases sí inicializan los objetos y se conservan. Los archivos .pyc son cachés generados por Python y no forman parte del código fuente.
 
-## Consultas desde consola
+## Código simplificado
 
-```powershell
-.\.venv\Scripts\python.exe main.py --consulta A --evidencia R=1 V=0
-.\.venv\Scripts\python.exe main.py --consulta R
-.\.venv\Scripts\python.exe main.py --casos --salida resultados/casos.json
-.\.venv\Scripts\python.exe main.py --sensibilidad --salida resultados/sensibilidad.json
-.\.venv\Scripts\python.exe main.py --empaquetar
-```
+main.py solo inicia la aplicación. Las consultas, los ejemplos y la sensibilidad se usan desde la interfaz. Se retiraron las opciones de consola y el empaquetado ZIP.
 
-En Linux sustituye el ejecutable por `.venv/bin/python`. Para repartir el programa, extrae el ZIP en otra carpeta e instala allí requirements.txt. La distribución mínima funciona sin el proyecto original.
+Las validaciones conservadas comprueban probabilidades entre 0 y 1, distribuciones normalizadas, combinaciones de padres, máximo dos padres, ausencia de ciclos y evidencias válidas. La enumeración usa bucles explícitos para multiplicar, sumar y normalizar; la comparación ejecuta directamente ambos métodos.
+
+Se conservan los colores verde y salvia, tipografía, disposición y herramientas de esta copia. La implementación es asistida por IA y debe comprenderse y revisarse con el equipo.
 
 ## Modelo y resultados
 
